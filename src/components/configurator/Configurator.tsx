@@ -77,7 +77,6 @@ export function Configurator() {
             onSelect={handleSelect}
             onBackgroundClick={() => select(null)}
             rightInset={inset}
-            wheelRotate
           />
         )}
 
@@ -110,7 +109,7 @@ export function Configurator() {
           {!selected && (
             <p className="flex items-center gap-2 rounded-full bg-paper/80 px-3 py-1 text-xs text-ink-3 backdrop-blur">
               <MousePointerClick size={13} strokeWidth={1.25} />
-              Click a part to customize · scroll to rotate
+              Click a part to customize · drag to rotate
             </p>
           )}
           <div className="pointer-events-auto max-w-full">
