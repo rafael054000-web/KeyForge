@@ -2,11 +2,17 @@
 
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 
+interface StudioEnvironmentProps {
+  /** Solid scene background; omit for a transparent canvas. */
+  background?: string;
+  shadowY?: number;
+}
+
 /** Soft studio lighting built from local light formers (no HDR download). */
-export function StudioEnvironment({ background }: { background: string }) {
+export function StudioEnvironment({ background, shadowY = -2.25 }: StudioEnvironmentProps) {
   return (
     <>
-      <color attach="background" args={[background]} />
+      {background && <color attach="background" args={[background]} />}
       <ambientLight intensity={0.35} />
       <directionalLight position={[6, 14, 9]} intensity={1.5} />
       <directionalLight position={[-9, 6, 5]} intensity={0.45} color="#fff3e6" />
@@ -17,7 +23,7 @@ export function StudioEnvironment({ background }: { background: string }) {
         <Lightformer form="rect" intensity={1.1} position={[12, 3, -4]} rotation-y={-Math.PI / 2} scale={[12, 4, 1]} />
         <Lightformer form="ring" intensity={0.9} position={[2, 5, 14]} scale={7} />
       </Environment>
-      <ContactShadows position={[0, -2.25, 0]} scale={34} blur={2.6} opacity={0.32} far={14} resolution={512} color="#5a4a3a" />
+      <ContactShadows position={[0, shadowY, 0]} scale={34} blur={2.6} opacity={0.32} far={14} resolution={512} color="#5a4a3a" />
     </>
   );
 }

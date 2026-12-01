@@ -4,7 +4,7 @@ import { Minus, Plus, Trash2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect } from "react";
-import { BuildStrip } from "@/components/ui/BuildStrip";
+import { BuildImage } from "@/components/ui/BuildImage";
 import { buttonStyles } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import { getOption } from "@/lib/parts";
@@ -60,10 +60,25 @@ export function CartDrawer() {
               </div>
             ) : (
               <>
+                <motion.div
+                  key={items[items.length - 1].id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  className="border-b border-line px-5 py-5"
+                >
+                  <BuildImage
+                    config={items[items.length - 1].config}
+                    alt={items[items.length - 1].name}
+                    className="aspect-[16/9] w-full rounded-xl bg-stage"
+                  />
+                  <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-3">Latest in your cart</p>
+                  <p className="text-lg font-light tracking-tight">{items[items.length - 1].name}</p>
+                </motion.div>
                 <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
                   {items.map((item) => (
                     <li key={item.id} className="flex gap-4 py-5">
-                      <BuildStrip config={item.config} className="w-20 shrink-0 pt-1" />
+                      <BuildImage config={item.config} alt={item.name} className="h-20 w-28 shrink-0 rounded-lg bg-stage" />
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <div className="flex items-start justify-between gap-2">
                           <p className="text-[15px] font-normal">{item.name}</p>

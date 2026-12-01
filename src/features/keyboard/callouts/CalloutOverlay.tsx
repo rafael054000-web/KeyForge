@@ -81,25 +81,31 @@ export function CalloutOverlay({ config, onSelect }: CalloutOverlayProps) {
           const label = labelRefs.current[slot.id];
           const line = lineRefs.current[slot.id];
           const dot = dotRefs.current[slot.id];
-          const labelX = side === "left" ? EDGE : width - EDGE - LABEL_WIDTH;
-          const lineEnd = side === "left" ? EDGE + LABEL_WIDTH + 6 : width - EDGE - LABEL_WIDTH - 6;
+          const right = width - bus.inset;
+          const labelX = side === "left" ? EDGE : right - EDGE - LABEL_WIDTH;
+          const lineEnd = side === "left" ? EDGE + LABEL_WIDTH + 6 : right - EDGE - LABEL_WIDTH - 6;
           const elbow = side === "left" ? Math.min(lineEnd + ELBOW, slot.ax) : Math.max(lineEnd - ELBOW, slot.ax);
           if (label) {
             label.style.transform = `translate(${labelX}px, ${slot.y - 18}px)`;
-            label.style.visibility = "visible";
+            label.style.opacity = "1";
+            label.style.pointerEvents = "";
           }
           line?.setAttribute("points", `${slot.ax},${slot.ay} ${elbow},${slot.y} ${lineEnd},${slot.y}`);
-          line?.setAttribute("visibility", "visible");
+          line?.style.setProperty("opacity", "1");
           dot?.setAttribute("cx", String(slot.ax));
           dot?.setAttribute("cy", String(slot.ay));
-          dot?.setAttribute("visibility", "visible");
+          dot?.style.setProperty("opacity", "1");
         }
       }
       for (const layer of CALLOUT_LAYERS) {
         if (seen.has(layer.id)) continue;
-        labelRefs.current[layer.id]?.style.setProperty("visibility", "hidden");
-        lineRefs.current[layer.id]?.setAttribute("visibility", "hidden");
-        dotRefs.current[layer.id]?.setAttribute("visibility", "hidden");
+        const label = labelRefs.current[layer.id];
+        if (label) {
+          label.style.opacity = "0";
+          label.style.pointerEvents = "none";
+        }
+        lineRefs.current[layer.id]?.style.setProperty("opacity", "0");
+        dotRefs.current[layer.id]?.style.setProperty("opacity", "0");
       }
     };
     return () => {
@@ -121,7 +127,7 @@ export function CalloutOverlay({ config, onSelect }: CalloutOverlayProps) {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={active ? 1.25 : 0.75}
-                visibility="hidden"
+                style={{ opacity: 0, transition: "opacity 400ms ease, stroke-width 300ms ease" }}
               />
               <circle
                 ref={(el) => {
@@ -131,7 +137,7 @@ export function CalloutOverlay({ config, onSelect }: CalloutOverlayProps) {
                 fill="var(--color-paper)"
                 stroke="currentColor"
                 strokeWidth={1.25}
-                visibility="hidden"
+                style={{ opacity: 0, transition: "opacity 400ms ease" }}
               />
             </g>
           );
@@ -154,11 +160,11 @@ export function CalloutOverlay({ config, onSelect }: CalloutOverlayProps) {
             onMouseLeave={() => setHovered(null)}
             tabIndex={onSelect ? 0 : -1}
             className={cn(
-              "pointer-events-auto absolute left-0 top-0 flex h-9 flex-col justify-center rounded-md px-2 transition-colors",
+              "pointer-events-auto absolute left-0 top-0 flex h-9 flex-col justify-center rounded-md px-2",
               right ? "items-start text-left" : "items-end text-right",
               active ? "bg-surface/80 backdrop-blur" : "hover:bg-surface/60",
             )}
-            style={{ width: LABEL_WIDTH, visibility: "hidden" }}
+            style={{ width: LABEL_WIDTH, opacity: 0, transition: "opacity 400ms ease, background-color 300ms ease" }}
           >
             <span className="flex items-baseline gap-2 text-[13px] leading-none text-ink">
               <span className={cn("font-mono text-[10px]", active ? "text-accent-strong" : "text-ink-3")}>{pad2(index)}</span>

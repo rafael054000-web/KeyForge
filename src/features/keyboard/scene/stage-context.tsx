@@ -18,6 +18,8 @@ export interface StageBus {
   progress: number;
   /** Current vertical offset per layer. */
   offsets: Partial<Record<LayerId, number>>;
+  /** Eased width (px) covered by an overlay on the right; callouts stay clear of it. */
+  inset: number;
   /** Layers whose part is currently removed (e.g. "No foam"). */
   hidden: Set<LayerId>;
   /** Set by the overlay; called by the projector with fresh screen positions. */
@@ -27,7 +29,7 @@ export interface StageBus {
 const StageContext = createContext<StageBus | null>(null);
 
 export function StageProvider({ children }: { children: ReactNode }) {
-  const bus = useRef<StageBus>({ progress: 0, offsets: {}, hidden: new Set() });
+  const bus = useRef<StageBus>({ progress: 0, offsets: {}, inset: 0, hidden: new Set() });
   return <StageContext.Provider value={bus.current}>{children}</StageContext.Provider>;
 }
 

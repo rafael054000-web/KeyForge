@@ -5,9 +5,10 @@ import type { MaterialSpec, PartCatalog } from "@/types/keyboard";
 const anodized = (color: string): MaterialSpec => ({ color, roughness: 0.38, metalness: 0.75 });
 const pbt = (color: string): MaterialSpec => ({ color, roughness: 0.82, metalness: 0 });
 const foam = (color: string): MaterialSpec => ({ color, roughness: 1, metalness: 0 });
-const clearPlastic = (color: string, transmission = 0.92): MaterialSpec => ({
+/** Glass-clear polycarbonate: near-zero roughness keeps it sharp, not frosted. */
+const clearPlastic = (color: string, transmission = 1): MaterialSpec => ({
   color,
-  roughness: 0.12,
+  roughness: 0.03,
   metalness: 0,
   transmission,
 });
@@ -92,7 +93,7 @@ export const PARTS: PartCatalog = {
         swatch: "radial-gradient(circle at 50% 40%, #f2cf5b 0 18%, #eef3f6 19% 60%, #d7dde2 61%)",
         visual: {
           topHousing: clearPlastic("#f4f7fa"),
-          bottomHousing: clearPlastic("#e9eef2", 0.85),
+          bottomHousing: clearPlastic("#eef2f5", 0.96),
           stem: { color: "#e8b93a", roughness: 0.35, metalness: 0 },
         },
       },
@@ -103,8 +104,8 @@ export const PARTS: PartCatalog = {
         tags: ["Tactile", "62 g", "Smoked housing"],
         swatch: "radial-gradient(circle at 50% 40%, #e8743a 0 18%, #c9c2b8 19% 60%, #a59d92 61%)",
         visual: {
-          topHousing: clearPlastic("#c9c0b4", 0.75),
-          bottomHousing: clearPlastic("#b8ada0", 0.7),
+          topHousing: clearPlastic("#d6cdc0", 0.95),
+          bottomHousing: clearPlastic("#c8bcae", 0.92),
           stem: { color: "#e2703a", roughness: 0.35, metalness: 0 },
         },
       },

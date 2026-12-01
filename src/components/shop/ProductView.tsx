@@ -36,7 +36,13 @@ export function ProductView({ build }: { build: Build }) {
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.35fr_1fr]">
         <div className="relative h-[460px] overflow-hidden rounded-xl border border-line bg-stage md:h-[620px]">
-          <KeyboardStage config={build.config} initialExploded={false} autoRotate enableZoom={false} cameraPosition={[12, 19, 26]} />
+          <KeyboardStage
+            config={build.config}
+            initialExploded={false}
+            autoRotate
+            cameraPosition={[12, 19, 26]}
+            distance={{ assembled: 23, exploded: 44 }}
+          />
           <button
             type="button"
             onClick={toggleExploded}

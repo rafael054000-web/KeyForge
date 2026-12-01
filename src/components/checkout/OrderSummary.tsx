@@ -1,4 +1,4 @@
-import { BuildStrip } from "@/components/ui/BuildStrip";
+import { BuildImage } from "@/components/ui/BuildImage";
 import { formatPrice } from "@/lib/format";
 import type { CartItem } from "@/types/commerce";
 
@@ -15,7 +15,7 @@ export function OrderSummary({ items, subtotal, shipping }: OrderSummaryProps) {
       <ul className="mt-5 space-y-4">
         {items.map((item) => (
           <li key={item.id} className="flex items-center gap-4">
-            <BuildStrip config={item.config} className="w-14 shrink-0" />
+            <BuildImage config={item.config} alt={item.name} className="h-16 w-24 shrink-0 rounded-lg bg-stage" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm">{item.name}</p>
               <p className="text-xs text-ink-3">Qty {item.quantity}</p>

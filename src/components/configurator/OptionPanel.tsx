@@ -17,7 +17,7 @@ interface OptionPanelProps {
   onClose: () => void;
 }
 
-const PANEL_WIDTH = 392;
+export const PANEL_WIDTH = 392;
 
 export function OptionPanel({ category, config, onChange, onNavigate, onClose }: OptionPanelProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -26,17 +26,18 @@ export function OptionPanel({ category, config, onChange, onNavigate, onClose }:
   const prev = CATEGORY_ORDER[(index - 1 + CATEGORY_ORDER.length) % CATEGORY_ORDER.length];
   const next = CATEGORY_ORDER[(index + 1) % CATEGORY_ORDER.length];
 
+  // Slides over the stage (no layout change), so the canvas never resizes mid-animation.
   const motionProps = isDesktop
-    ? { initial: { width: 0, opacity: 0 }, animate: { width: PANEL_WIDTH, opacity: 1 }, exit: { width: 0, opacity: 0 } }
+    ? { initial: { x: 48, opacity: 0 }, animate: { x: 0, opacity: 1 }, exit: { x: 48, opacity: 0 } }
     : { initial: { y: "100%" }, animate: { y: 0 }, exit: { y: "100%" } };
 
   return (
     <motion.aside
       {...motionProps}
-      transition={{ type: "tween", ease: [0.22, 1, 0.36, 1], duration: 0.5 }}
+      transition={{ type: "tween", ease: [0.22, 1, 0.36, 1], duration: 0.6 }}
       className={cn(
         "z-30 overflow-hidden bg-paper",
-        isDesktop ? "relative h-full shrink-0 border-l border-line" : "fixed inset-x-0 bottom-0 max-h-[70svh] rounded-t-xl border-t border-line shadow-[0_-12px_40px_rgb(0_0_0/0.08)]",
+        isDesktop ? "absolute inset-y-0 right-0 border-l border-line" : "fixed inset-x-0 bottom-0 max-h-[70svh] rounded-t-xl border-t border-line shadow-[0_-12px_40px_rgb(0_0_0/0.08)]",
       )}
       aria-label={`${data.label} options`}
     >

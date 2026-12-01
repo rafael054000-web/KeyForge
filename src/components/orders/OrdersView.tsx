@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { BuildStrip } from "@/components/ui/BuildStrip";
+import { BuildImage } from "@/components/ui/BuildImage";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -51,6 +51,12 @@ export function OrdersView() {
             </div>
             <p className="font-mono text-lg">{formatPrice(active.total)}</p>
           </div>
+          <BuildImage
+            config={active.items[0].config}
+            variant={justPlaced ? "exploded" : "assembled"}
+            alt={active.items[0].name}
+            className="mt-6 aspect-[16/9] w-full rounded-lg bg-stage"
+          />
           <div className="grid gap-10 pt-6 md:grid-cols-2">
             <div>
               <h2 className="mb-5 text-sm text-ink-3">Status</h2>
@@ -62,7 +68,7 @@ export function OrdersView() {
                 <ul className="space-y-3">
                   {active.items.map((item) => (
                     <li key={item.id} className="flex items-center gap-3">
-                      <BuildStrip config={item.config} className="w-12 shrink-0" />
+                      <BuildImage config={item.config} alt={item.name} className="h-14 w-20 shrink-0 rounded-md bg-stage" />
                       <span className="flex-1 text-sm">
                         {item.name} <span className="text-ink-3">× {item.quantity}</span>
                       </span>

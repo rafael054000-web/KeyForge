@@ -15,7 +15,8 @@ import { useConfigStore } from "@/store/config-store";
 import { useViewStore } from "@/store/view-store";
 import { CATEGORY_IDS, type CategoryId } from "@/types/keyboard";
 import { CategoryDock } from "./CategoryDock";
-import { OptionPanel } from "./OptionPanel";
+import { OptionPanel, PANEL_WIDTH } from "./OptionPanel";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { StageToolbar } from "./StageToolbar";
 
 const isCategory = (value: string | null): value is CategoryId =>
@@ -47,6 +48,8 @@ export function Configurator() {
   const { config, baseName, setOption, reset } = useConfigStore();
   const { selected, select, exploded, toggleExploded, setExploded } = useViewStore();
   const addToCart = useCartStore((s) => s.add);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const inset = selected && isDesktop ? PANEL_WIDTH : 0;
 
   const handleSelect = useCallback(
     (category: CategoryId) => {
@@ -64,8 +67,8 @@ export function Configurator() {
   const title = hydrated ? baseName : "Custom build";
 
   return (
-    <div className="flex h-[calc(100svh-85px)] min-h-[620px] flex-col lg:flex-row">
-      <section className="relative min-h-0 flex-1 overflow-hidden bg-stage" aria-label="3D configurator">
+    <div className="relative h-[calc(100svh-85px)] min-h-[620px] overflow-hidden">
+      <section className="relative h-full overflow-hidden bg-stage" aria-label="3D configurator">
         {hydrated && (
           <KeyboardStage
             config={config}
@@ -73,10 +76,15 @@ export function Configurator() {
             showCallouts
             onSelect={handleSelect}
             onBackgroundClick={() => select(null)}
+            rightInset={inset}
+            wheelRotate
           />
         )}
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 p-5">
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 p-5 transition-[padding] duration-700 ease-[var(--ease-out-soft)]"
+          style={{ paddingRight: inset + 20 }}
+        >
           <div className="pointer-events-auto">
             <StageToolbar
               title={title}
@@ -95,11 +103,14 @@ export function Configurator() {
           </button>
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 p-4">
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 p-4 transition-[padding] duration-700 ease-[var(--ease-out-soft)]"
+          style={{ paddingRight: inset + 16 }}
+        >
           {!selected && (
             <p className="flex items-center gap-2 rounded-full bg-paper/80 px-3 py-1 text-xs text-ink-3 backdrop-blur">
               <MousePointerClick size={13} strokeWidth={1.25} />
-              Click any layer or label to customize it
+              Click a part to customize · scroll to rotate
             </p>
           )}
           <div className="pointer-events-auto max-w-full">

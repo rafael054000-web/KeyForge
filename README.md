@@ -50,8 +50,15 @@ No model files are loaded: every part is generated from the layout data at runti
 - **Switches** (housings, stem, spring, pins) and stabilizers are instanced — one draw call per part.
 - **Plate, foams and PCB** are extruded shapes whose cutouts are computed from the layout, so they
   always line up with the keys. The PCB silkscreen/traces are drawn to a canvas texture.
-- **Explode animation** is a single progress value with a per-layer stagger. Callout positions are
-  projected each frame and written straight to the DOM (no React re-render per frame).
+- **Explode animation** is a single damped progress value with a per-layer stagger. It can follow the
+  view store (buttons/clicks) or an external driver (the homepage maps page scroll to it).
+- **Camera** (`scene/CameraRig.tsx`): focus and dolly follow the explode progress; overlays such as the
+  options panel shift the frame with a film offset instead of resizing the canvas; the mouse wheel
+  orbits diagonally in the configurator.
+- **Callouts** are projected each frame and written straight to the DOM (no React re-render per frame).
+- **Thumbnails** (`thumbnails/`): one off-screen renderer turns queued builds into still images
+  (assembled or exploded), cached per session. Used by build cards, cart, checkout and orders, so any
+  number of product shots costs a single WebGL context.
 
 ## Changing parts
 

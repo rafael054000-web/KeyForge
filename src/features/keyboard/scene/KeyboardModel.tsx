@@ -2,7 +2,7 @@
 
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import type * as THREE from "three";
+import * as THREE from "three";
 import { resolveVisuals } from "@/lib/parts";
 import { useViewStore } from "@/store/view-store";
 import type { CategoryId, KeyboardConfig } from "@/types/keyboard";
@@ -13,25 +13,33 @@ import { CaseFoam, Gaskets, Pcb, Plate, PlateFoam, SwitchPad } from "../parts/In
 import { Keycaps } from "../parts/Keycaps";
 import { Knob } from "../parts/Knob";
 import { Switches } from "../parts/Switches";
+import { tickHighlights } from "../materials";
 import { useStageBus } from "./stage-context";
 
-const DURATION = 1.5;
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** Damping rate of the explode animation (higher = snappier). */
+const EXPLODE_DAMPING = 2.4;
+/** Faster damping when following an external driver such as page scroll. */
+const DRIVEN_DAMPING = 5;
+const smoothstep = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (t: number) => Math.min(Math.max(t, 0), 1);
 
 /** Staggered progress for the i-th layer from the top: keycaps lift first, land last. */
 export function layerProgress(progress: number, index: number) {
   const span = 1 - (LAYERS.length - 1) * STAGGER;
-  return easeInOut(clamp01((progress - index * STAGGER) / span));
+  return smoothstep(clamp01((progress - index * STAGGER) / span));
 }
 
 interface KeyboardModelProps {
   config: KeyboardConfig;
   interactive?: boolean;
   onSelect?: (category: CategoryId) => void;
+  /** External explode target (0..1), e.g. driven by scroll. Overrides the view store. */
+  progressRef?: { current: number };
+  /** Jump straight to the target (used for still renders). */
+  instant?: boolean;
 }
 
-export function KeyboardModel({ config, interactive = false, onSelect }: KeyboardModelProps) {
+export function KeyboardModel({ config, interactive = false, onSelect, progressRef, instant = false }: KeyboardModelProps) {
   const bus = useStageBus();
   const exploded = useViewStore((s) => s.exploded);
   const setHovered = useViewStore((s) => s.setHovered);
@@ -51,15 +59,20 @@ export function KeyboardModel({ config, interactive = false, onSelect }: Keyboar
   }, [bus, v]);
 
   useFrame((_, delta) => {
-    const target = exploded ? 1 : 0;
-    const step = Math.min(delta, 0.12) / DURATION;
-    bus.progress = target > bus.progress ? Math.min(bus.progress + step, 1) : Math.max(bus.progress - step, 0);
+    const dt = Math.min(delta, 0.1);
+    const target = progressRef ? progressRef.current : exploded ? 1 : 0;
+    if (instant) bus.progress = target;
+    else {
+      bus.progress = THREE.MathUtils.damp(bus.progress, target, progressRef ? DRIVEN_DAMPING : EXPLODE_DAMPING, dt);
+      if (Math.abs(bus.progress - target) < 0.0005) bus.progress = target;
+    }
     LAYERS.forEach((layer, i) => {
       const offset = layer.explodeOffset * layerProgress(bus.progress, i);
       bus.offsets[layer.id] = offset;
       const group = groups.current[layer.id];
       if (group) group.position.y = offset;
     });
+    tickHighlights(dt);
   });
 
   const handlers = (category: CategoryId) =>
