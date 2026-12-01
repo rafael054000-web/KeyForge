@@ -20,6 +20,8 @@ interface OrbitLike {
   getPolarAngle: () => number;
   setAzimuthalAngle: (v: number) => void;
   setPolarAngle: (v: number) => void;
+  addEventListener: (type: "start", listener: () => void) => void;
+  removeEventListener: (type: "start", listener: () => void) => void;
 }
 
 export interface CameraRigProps {
@@ -79,6 +81,16 @@ export function CameraRig({
     return () => el.removeEventListener("wheel", onWheel);
   }, [wheelRotate, controls, gl]);
 
+  // A drag always wins over the eased orbit drivers, so the model never feels locked.
+  useEffect(() => {
+    if (!controls) return;
+    const release = () => {
+      drive.current = null;
+    };
+    controls.addEventListener("start", release);
+    return () => controls.removeEventListener("start", release);
+  }, [controls]);
+
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1);
 
@@ -115,7 +127,11 @@ export function CameraRig({
     }
 
     // External orbit driver (scroll) and wheel orbit, both eased.
-    if (orbitRef && orbitRef.current !== lastOrbit.current) {
+    if (orbitRef && lastOrbit.current === null) {
+      // First frame: start at the requested angle instead of easing into it.
+      lastOrbit.current = orbitRef.current;
+      controls.setAzimuthalAngle(orbitRef.current);
+    } else if (orbitRef && orbitRef.current !== lastOrbit.current) {
       lastOrbit.current = orbitRef.current;
       drive.current = { azimuth: orbitRef.current, polar: basePolar.current };
     }

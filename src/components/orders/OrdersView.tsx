@@ -53,7 +53,6 @@ export function OrdersView() {
           </div>
           <BuildImage
             config={active.items[0].config}
-            variant={justPlaced ? "exploded" : "assembled"}
             alt={active.items[0].name}
             className="mt-6 aspect-[16/9] w-full rounded-lg bg-stage"
           />
