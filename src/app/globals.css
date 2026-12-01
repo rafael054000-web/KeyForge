@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-paper: #f6f4ef;
+  --color-paper-2: #efece6;
+  --color-stage: #efece6;
+  --color-surface: #ffffff;
+  --color-ink: #1d1c1a;
+  --color-ink-2: #57544e;
+  --color-ink-3: #8d8980;
+  --color-line: #e3dfd6;
+  --color-line-strong: #cfc9bd;
+  --color-accent: #ef9f5f;
+  --color-accent-strong: #d9782f;
+  --color-accent-soft: #fbe8d7;
+  --color-sun: #f1cc58;
+  --color-sun-soft: #fbf2d2;
+  --color-success: #4f8a5b;
+  --color-danger: #c4543b;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-weight: 300;
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-accent-strong);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes loading {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+/* Faint technical grid used behind 3D stages and hero areas. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(29 28 26 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(29 28 26 / 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
